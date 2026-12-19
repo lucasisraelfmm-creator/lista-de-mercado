@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha Lista de Mercado</title>
+<meta name="claude:search" content="Aplicativo de lista de compras de mercado com banco de dados: lista de compras com preços, categorias, orçamento e soma do que já está no carrinho, leitura do preço por foto da etiqueta, despensa com o que tem em casa e relatório de gastos do mês. Visual verde e moderno com cards arredondados. Também conhecido como lista de supermercado, controle de despensa ou controle de gastos com mercado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f7f1,#0d1a12);--card:light-dark(#fff,#15261b);--ink:light-dark(#14281b,#e6f2e8);--mut:light-dark(#5f7566,#93ab99);--line:light-dark(#e1ebe2,#24382a);--g:#1f8a4c;--gd:#0f5c31;--acc:#ff7a3d;--red:#e2483d;--yel:#f2b632;--soft:light-dark(#e6f4ea,#1b3323)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;padding:28px 16px 70px;position:relative;overflow:hidden}
+header .in{max-width:1000px;margin:auto;display:flex;align-items:center;gap:20px;position:relative;z-index:1;flex-wrap:wrap}
+header h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:6px 0 0;opacity:.85}
+.cesta{font-size:clamp(60px,12vw,96px);line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
+header .bolha{position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+.nuvem{display:inline-block;margin-top:10px;background:rgba(255,255,255,.16);padding:4px 12px;border-radius:20px;font-size:13px}
+</style>
+<header>
+  <span class="bolha" style="width:260px;height:260px;right:-60px;top:-80px"></span>
+  <span class="bolha" style="width:140px;height:140px;left:40%;bottom:-70px"></span>
+  <div class="in">
+    <div class="cesta">🧺</div>
+    <div><h1>Minha Lista de Mercado</h1><p>Organize suas compras, veja o que tem em casa e quanto gastou no mês.</p><span class="nuvem" id="nuvem">⏳ Conectando ao banco de dados...</span></div>
+  </div>
+</header>
+
+<style>
+main{max-width:1000px;margin:-46px auto 40px;padding:0 16px;position:relative}
+.abas{display:flex;gap:6px;background:var(--card);padding:6px;border-radius:18px;box-shadow:0 10px 30px rgba(15,92,49,.15);margin-bottom:18px}
+.abas button{flex:1;padding:12px 6px;background:none;font-weight:600;color:var(--mut);min-height:48px;transition:.2s;font-size:15px}
+.abas button.on{background:var(--g);color:#fff;box-shadow:0 6px 14px rgba(31,138,76,.35)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.stat small{color:var(--mut);display:block;font-size:13px}
+.stat b{font-size:26px;font-weight:700}
+.stat input{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px;font-size:18px;font-weight:600;margin-top:4px}
+.aviso{background:var(--red);color:#fff;border-radius:14px;padding:12px 16px;font-weight:600;margin-bottom:16px}
+.foto{background:var(--soft);color:var(--g);font-weight:600;padding:12px 16px;min-height:48px;white-space:nowrap;border:2px dashed var(--g)}
+.foto:disabled{opacity:.6;cursor:wait}
+.lendo{grid-column:1/-1;color:var(--mut);font-size:14px;margin:0}
+.form{background:var(--card);border-radius:20px;padding:16px;display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr auto auto;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.05);margin-bottom:18px}
+.form input,.form select,.busca{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-size:16px;min-height:48px;width:100%}
+.btn{background:var(--acc);color:#fff;font-weight:600;padding:12px 20px;min-height:48px;box-shadow:0 6px 14px rgba(255,122,61,.3);transition:.15s}
+.btn:hover{transform:translateY(-1px)}
+.sec{background:none;border:2px solid var(--line);padding:10px 16px;font-weight:500;min-height:44px;color:var(--mut)}
+.sec:hover{border-color:var(--red);color:var(--red)}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0;justify-content:flex-end}
+@media(max-width:720px){.form{grid-template-columns:1fr 1fr}.form .nome,.form .btn{grid-column:1/-1}.abas button{font-size:13px}}
+</style>
+<main>
+  <nav class="abas">
+    <button id="tabLista" class="on">🛒 Lista</button>
+    <button id="tabCasa">🏠 Em Casa</button>
+    <button id="tabGastos">📊 Gastos</button>
+  </nav>
+
+  <section id="vLista">
+    <div class="stats">
+      <div class="stat"><small>Total da lista</small><b id="sTotal">R$ 0,00</b></div>
+      <div class="stat"><small>Já no carrinho</small><b id="sComprado" style="color:var(--g)">R$ 0,00</b></div>
+      <div class="stat"><small>Itens pegos</small><b id="sItens">0/0</b></div>
+      <div class="stat"><small>Orçamento (R$)</small><input id="orc" type="number" min="0" step="10" placeholder="0"></div>
+    </div>
+    <div id="aviso" class="aviso" hidden></div>
+    <form class="form" id="fLista">
+      <input class="nome" id="lNome" placeholder="Nome do produto" required>
+      <input id="lQtd" type="number" min="1" value="1" aria-label="Quantidade">
+      <input id="lPreco" type="number" min="0" step="0.01" placeholder="Preço R$">
+      <select id="lCat" aria-label="Categoria"></select>
+      <button type="button" class="foto" id="btnFoto" hidden>📷 Foto do preço</button>
+      <button class="btn">+ Adicionar</button>
+      <input type="file" id="fotoIn" accept="image/*" capture="environment" hidden>
+      <p class="lendo" id="lendo" hidden></p>
+    </form>
+    <div id="listaGrupos"></div>
+    <div class="acoes">
+      <button class="sec" id="limparComprados">Tirar os já pegos da lista</button>
+      <button class="sec" id="limparLista">Limpar lista</button>
+    </div>
+  </section>
+
+  <section id="vCasa" hidden>
+    <div class="stats">
+      <div class="stat"><small>Produtos em casa</small><b id="cTotal">0</b></div>
+      <div class="stat"><small>🟡 Acabando</small><b id="cAcab" style="color:var(--yel)">0</b></div>
+      <div class="stat"><small>🔴 Acabou</small><b id="cZero" style="color:var(--red)">0</b></div>
+    </div>
+    <form class="form" id="fCasa" style="grid-template-columns:2fr 1fr 1.4fr auto">
+      <input class="nome" id="cNome" placeholder="Produto que tem em casa" required>
+      <input id="cQtd" type="number" min="0" value="1" aria-label="Quantidade">
+      <select id="cCat" aria-label="Categoria"></select>
+      <button class="btn">+ Adicionar</button>
+    </form>
+    <input class="busca" id="busca" type="search" placeholder="🔍 Buscar produto em casa..." style="margin-bottom:18px">
+    <div id="casaGrupos"></div>
+  </section>
+
+<style>
+.mesbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.mesbar input{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;min-height:48px;font-weight:600}
+.mesbar .ic{background:var(--card)}
+.big{background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;border-radius:22px;padding:22px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;box-shadow:0 10px 24px rgba(15,92,49,.25)}
+.big small{opacity:.85;display:block}
+.big b{font-size:clamp(34px,7vw,52px);line-height:1.05;font-weight:800}
+.big .comp{background:rgba(255,255,255,.18);padding:6px 12px;border-radius:20px;font-size:14px;font-weight:600}
+.painel{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.05);margin-bottom:16px}
+.painel h3{margin:0 0 12px;font-size:17px}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.barra{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:9px;font-size:14px}
+.barra .tr{background:var(--soft);border-radius:8px;height:22px;overflow:hidden}
+.barra .fl{height:100%;background:var(--g);border-radius:8px;transition:width .4s}
+.barra.atual .fl{background:var(--acc)}
+.barra b{font-weight:600;white-space:nowrap}
+.dia{font-size:14px;color:var(--mut);font-weight:600;margin:14px 0 6px}
+.linha{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.linha .info{flex:1}.linha small{color:var(--mut)}
+</style>
+  <section id="vGastos" hidden>
+    <div class="mesbar">
+      <button class="ic" id="mesAnt" aria-label="Mês anterior">◀</button>
+      <input type="month" id="mes" aria-label="Mês">
+      <button class="ic" id="mesProx" aria-label="Próximo mês">▶</button>
+    </div>
+    <div class="big">
+      <div><small id="gTitulo">Gasto no mês</small><b id="gTotal">R$ 0,00</b></div>
+      <span class="comp" id="gComp"></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Produtos comprados</small><b id="gItens">0</b></div>
+      <div class="stat"><small>Dias de compra</small><b id="gDias">0</b></div>
+      <div class="stat"><small>Média por ida</small><b id="gMedia">R$ 0,00</b></div>
+    </div>
+    <div class="duas">
+      <div class="painel"><h3>Por categoria</h3><div id="gCats"></div></div>
+      <div class="painel"><h3>Últimos 6 meses</h3><div id="gMeses"></div></div>
+    </div>
+    <div class="painel"><h3>Tudo o que foi comprado no mês</h3><div id="gLista"></div></div>
+  </section>
+</main>
+
+<style>
+.grupo{margin-bottom:18px}
+.grupo h3{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.grupo h3 span{background:var(--soft);color:var(--g);font-size:13px;padding:2px 10px;border-radius:20px}
+.item{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.04);border-left:5px solid var(--g);transition:.2s;flex-wrap:wrap}
+.item .info{flex:1 1 150px}
+.item .info b{display:block;font-weight:600}
+.item .info small{color:var(--mut)}
+.item.ok{opacity:.5}.item.ok b{text-decoration:line-through}
+.chk{width:28px;height:28px;accent-color:var(--g);cursor:pointer;flex:none}
+.ic{background:var(--soft);width:44px;height:44px;font-size:17px;display:grid;place-items:center;flex:none}
+.ic:hover{background:var(--line)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty b{min-width:28px;text-align:center;font-size:18px}
+.tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.t-ok{background:#d8f3e0;color:#146b38}.t-ac{background:#fdf0cf;color:#8a6205}.t-z{background:#fbdcd9;color:#a3241b}
+.addl{background:var(--acc);color:#fff;font-size:13px;font-weight:600;padding:10px 12px;min-height:44px}
+.vazio{text-align:center;color:var(--mut);padding:36px 16px;background:var(--card);border-radius:20px}
+.vazio div{font-size:48px}
+.vazio button{margin-top:12px}
+.carrinho{position:sticky;bottom:12px;z-index:5;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-top:16px}
+.carrinho small{opacity:.75;display:block;font-size:12px}
+.carrinho b{font-size:22px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(200px);background:var(--g);color:#fff;padding:12px 20px;border-radius:14px;font-weight:500;transition:.3s;z-index:9;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+dialog{border:0;border-radius:20px;padding:20px;background:var(--card);color:var(--ink);width:min(380px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog input,dialog select{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;margin:4px 0 10px;font-size:16px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
+</style>
+<dialog id="dlg">
+  <h3 style="margin-top:0">✏️ Editar item</h3>
+  <label>Nome<input id="eNome"></label>
+  <label>Quantidade<input id="eQtd" type="number" min="0"></label>
+  <label id="ePrecoL">Preço (R$)<input id="ePreco" type="number" min="0" step="0.01"></label>
+  <label>Categoria<select id="eCat"></select></label>
+  <div style="display:flex;gap:10px;justify-content:flex-end">
+    <button class="sec" id="eCanc">Cancelar</button><button class="btn" id="eSalvar">Salvar</button>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+<footer>Seus dados ficam salvos no banco de dados, só para você. Os itens de exemplo podem ser editados ou apagados.</footer>
+
+<script>
+{
+// ================== Utilidades ==================
+const CATS={"Hortifrúti":"🥬","Carnes":"🍗","Laticínios":"🥛","Mercearia":"🥫","Padaria":"🍞","Bebidas":"🧃","Limpeza":"🧽","Higiene":"🧴"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=v=>(+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const dois=n=>String(n).padStart(2,"0");
+const hoje=()=>{const d=new Date();return `${d.getFullYear()}-${dois(d.getMonth()+1)}-${dois(d.getDate())}`};
+const mesDe=d=>d.slice(0,7);
+const nomeMes=m=>{const [a,b]=m.split("-");return new Date(+a,+b-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})};
+const mesCurto=m=>{const [a,b]=m.split("-");return new Date(+a,+b-1,1).toLocaleDateString("pt-BR",{month:"short"}).replace(".","")+"/"+a.slice(2)};
+const somaMes=(m,v)=>{let [a,b]=m.split("-").map(Number);b+=v;while(b<1){b+=12;a--}while(b>12){b-=12;a++}return `${a}-${dois(b)}`};
+
+// ================== Estado ==================
+const S={lista:[],casa:[],compras:[],orc:0};
+let modo="local",refs=null;
+
+// ================== Armazenamento ==================
+// Local (reserva, quando o banco de dados não está disponível)
+const LKEY="listaMercado";
+function lerLocal(){try{return JSON.parse(localStorage.getItem(LKEY))}catch(e){return null}}
+function salvarLocal(){if(modo!=="local")return;try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}
+const antigo=lerLocal();
+if(antigo){S.lista=antigo.lista||[];S.casa=antigo.casa||[];S.compras=antigo.compras||[];S.orc=antigo.orc||0}
+
+// Fila: uma gravação por vez em cada documento
+const fila={};
+function gravar(ref,fn){const p=ref.path;fila[p]=(fila[p]||Promise.resolve()).then(fn).catch(erroDb);}
+function erroDb(e){if(e?.code==="quota_exceeded")toast("⚠️ O banco de dados está cheio.");else if(e?.code)toast("⚠️ Não foi possível salvar agora.")}
+
+// Salva / apaga um item em "lista", "casa" ou "compras"
+function put(k,obj){
+  if(modo==="db"){const {id,...resto}=obj;const r=refs[k].doc(id);gravar(r,()=>r.set(resto))}
+  else salvarLocal();
+}
+function apagar(k,id){
+  if(modo==="db"){const r=refs[k].doc(id);gravar(r,()=>r.delete())}
+  else salvarLocal();
+}
+let tOrc;
+function salvarOrc(){
+  clearTimeout(tOrc);
+  tOrc=setTimeout(()=>{if(modo==="db")gravar(refs.cfg,()=>refs.cfg.set({orc:S.orc}));else salvarLocal()},600);
+}
+
+// Conecta ao banco de dados
+(async()=>{
+  let db=null,id=null;
+  try{db=await window.claude?.use?.("db");const u=await window.claude?.use?.("user");id=u?await u.id():null}catch(e){}
+  if(!db||!id){$("nuvem").textContent="💾 Salvo neste navegador";desenhar();return}
+  const base=db.doc(`data/users/${id}/app`);
+  refs={lista:base.collection("lista"),casa:base.collection("casa"),compras:base.collection("compras"),cfg:db.doc(`data/users/${id}/config`)};
+  modo="db";
+  const ok={};
+  const t=setTimeout(()=>{$("nuvem").textContent="⚠️ Sem conexão com o banco de dados por enquanto"},10000);
+  const pronto=()=>{if(ok.lista&&ok.casa&&ok.compras&&ok.cfg){clearTimeout(t);$("nuvem").textContent="☁️ Salvo no banco de dados";migrar()}};
+  for(const k of ["lista","casa","compras"]){
+    refs[k].onSnapshot(s=>{
+      S[k]=s.docs.map(d=>({...d.data(),id:d.id}));
+      if(!s.metadata.fromCache){ok[k]=true;pronto()}
+      desenhar();
+    },e=>{clearTimeout(t);$("nuvem").textContent="⚠️ Banco de dados indisponível agora"});
+  }
+  refs.cfg.onSnapshot(s=>{
+    S.orc=s.exists?(+s.data().orc||0):0;
+    if(document.activeElement!==$("orc"))$("orc").value=S.orc||"";
+    if(!s.metadata.fromCache){ok.cfg=true;pronto()}
+    desenharLista();
+  },()=>{});
+})();
+
+// Traz para o banco de dados o que estava salvo só neste navegador (versão antiga do site)
+let migrado=false;
+function migrar(){
+  if(migrado)return;migrado=true;
+  try{if(localStorage.getItem(LKEY+"Migrado"))return}catch(e){return}
+  if(!antigo||S.lista.length||S.casa.length||S.compras.length)return;
+  (antigo.lista||[]).forEach(i=>put("lista",i));
+  (antigo.casa||[]).forEach(i=>put("casa",i));
+  (antigo.compras||[]).forEach(i=>put("compras",i));
+  if(antigo.orc){S.orc=antigo.orc;salvarOrc()}
+  try{localStorage.setItem(LKEY+"Migrado","1")}catch(e){}
+  toast("☁️ Sua lista foi levada para o banco de dados");
+}
+
+// ================== Exemplos (só quando o usuário pede) ==================
+const EX_LISTA=[["Arroz 5kg",1,27.9,"Mercearia"],["Feijão 1kg",2,8.5,"Mercearia"],["Óleo de soja",1,7.9,"Mercearia"],["Café 500g",1,18.9,"Mercearia"],["Leite",6,5.2,"Laticínios"],["Ovos (dúzia)",1,12.9,"Carnes"],["Pão francês",1,9,"Padaria"],["Frango 1kg",2,13.9,"Carnes"],["Banana (kg)",1,6.5,"Hortifrúti"],["Detergente",2,2.9,"Limpeza"],["Papel higiênico",1,19.9,"Higiene"]];
+const EX_CASA=[["Açúcar",3,"Mercearia"],["Macarrão",1,"Mercearia"],["Sal",2,"Mercearia"],["Batata (kg)",0,"Hortifrúti"],["Sabonete",4,"Higiene"],["Sabão em pó",1,"Limpeza"],["Queijo",0,"Laticínios"],["Suco",2,"Bebidas"]];
+function exemplos(k){
+  if(k==="lista")EX_LISTA.forEach(([nome,qtd,preco,cat])=>{const i={id:uid(),nome,qtd,preco,cat,ok:false};S.lista.push(i);put("lista",i)});
+  else EX_CASA.forEach(([nome,qtd,cat])=>{const i={id:uid(),nome,qtd,cat};S.casa.push(i);put("casa",i)});
+  toast("✨ Exemplos adicionados");desenhar();
+}
+
+// ================== Toast ==================
+let tt;
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)};
+
+// ================== Selects ==================
+const opts=Object.entries(CATS).map(([c,e])=>`<option value="${c}">${e} ${c}</option>`).join("");
+["lCat","cCat","eCat"].forEach(i=>$(i).innerHTML=opts);
+$("orc").value=S.orc||"";
+$("mes").value=mesDe(hoje());
+
+const status=q=>q<=0?["t-z","🔴 Acabou"]:q<=1?["t-ac","🟡 Acabando"]:["t-ok","🟢 Tem bastante"];
+const vazio=(ic,txt,k)=>`<div class="vazio"><div>${ic}</div>${txt}${k?`<br><button class="sec" data-a="exemplos" data-id="${k}">✨ Carregar itens de exemplo</button>`:""}</div>`;
+
+// ================== Lista de compras ==================
+function desenharLista(){
+  const tot=S.lista.reduce((s,i)=>s+i.qtd*(i.preco||0),0);
+  const comp=S.lista.filter(i=>i.ok).reduce((s,i)=>s+i.qtd*(i.preco||0),0);
+  $("sTotal").textContent=brl(tot);$("sComprado").textContent=brl(comp);
+  $("sItens").textContent=`${S.lista.filter(i=>i.ok).length}/${S.lista.length}`;
+  const av=$("aviso");
+  if(S.orc>0&&tot>S.orc){av.hidden=false;av.textContent=`⚠️ A lista passou do orçamento em ${brl(tot-S.orc)}!`}else av.hidden=true;
+  if(!S.lista.length){$("listaGrupos").innerHTML=vazio("🛒","Sua lista está vazia. Adicione um produto acima!","lista");return}
+  const sobra=S.orc-comp;
+  $("listaGrupos").innerHTML=Object.keys(CATS).map(c=>{
+    const its=S.lista.filter(i=>i.cat===c);if(!its.length)return"";
+    return `<div class="grupo"><h3>${CATS[c]} ${c} <span>${its.length}</span></h3>${its.map(i=>`
+      <div class="item ${i.ok?"ok":""}">
+        <input type="checkbox" class="chk" data-a="ok" data-id="${esc(i.id)}" ${i.ok?"checked":""} aria-label="Marcar ${esc(i.nome)} como pego">
+        <div class="info"><b>${esc(i.nome)}</b><small>${esc(i.qtd)} × ${brl(i.preco)} = <strong>${brl(i.qtd*(i.preco||0))}</strong></small></div>
+        <button class="ic" data-a="edL" data-id="${esc(i.id)}" aria-label="Editar">✏️</button>
+        <button class="ic" data-a="delL" data-id="${esc(i.id)}" aria-label="Excluir">🗑️</button>
+      </div>`).join("")}</div>`}).join("")+
+    `<div class="carrinho"><div><small>🛒 No carrinho</small><b>${brl(comp)}</b></div>${S.orc>0?`<div style="text-align:right"><small>${sobra>=0?"Ainda sobra":"Passou"}</small><b style="color:${sobra>=0?"#5fd68e":"#ff8a80"}">${brl(Math.abs(sobra))}</b></div>`:`<div style="text-align:right"><small>Falta pegar</small><b>${brl(tot-comp)}</b></div>`}</div>`;
+}
+
+// ================== Em casa ==================
+function desenharCasa(){
+  $("cTotal").textContent=S.casa.length;
+  $("cAcab").textContent=S.casa.filter(i=>i.qtd==1).length;
+  $("cZero").textContent=S.casa.filter(i=>i.qtd<=0).length;
+  const b=$("busca").value.trim().toLowerCase();
+  const f=S.casa.filter(i=>String(i.nome).toLowerCase().includes(b));
+  if(!f.length){$("casaGrupos").innerHTML=b?vazio("🔍","Nenhum produto encontrado."):vazio("🏠","Nada cadastrado em casa ainda.","casa");return}
+  $("casaGrupos").innerHTML=Object.keys(CATS).map(c=>{
+    const its=f.filter(i=>i.cat===c);if(!its.length)return"";
+    return `<div class="grupo"><h3>${CATS[c]} ${c} <span>${its.length}</span></h3>${its.map(i=>{
+      const [cl,tx]=status(i.qtd);const naLista=S.lista.some(l=>String(l.nome).toLowerCase()===String(i.nome).toLowerCase()&&!l.ok);
+      return `<div class="item" style="border-left-color:${i.qtd<=0?"var(--red)":i.qtd<=1?"var(--yel)":"var(--g)"}">
+        <div class="info"><b>${esc(i.nome)}</b><span class="tag ${cl}">${tx}</span></div>
+        <div class="qty"><button class="ic" data-a="menos" data-id="${esc(i.id)}" aria-label="Diminuir">−</button><b>${esc(i.qtd)}</b><button class="ic" data-a="mais" data-id="${esc(i.id)}" aria-label="Aumentar">+</button></div>
+        ${i.qtd<=1?(naLista?`<span class="tag t-ok">✔ Na lista</span>`:`<button class="addl" data-a="paraLista" data-id="${esc(i.id)}">🛒 Adicionar à lista</button>`):""}
+        <button class="ic" data-a="edC" data-id="${esc(i.id)}" aria-label="Editar">✏️</button>
+        <button class="ic" data-a="delC" data-id="${esc(i.id)}" aria-label="Excluir">🗑️</button>
+      </div>`}).join("")}</div>`}).join("");
+}
+
+// ================== Gastos do mês ==================
+const valor=c=>(+c.qtd||0)*(+c.preco||0);
+function desenharGastos(){
+  const m=$("mes").value||mesDe(hoje());
+  const doMes=S.compras.filter(c=>mesDe(c.data||"")===m);
+  const tot=doMes.reduce((s,c)=>s+valor(c),0);
+  const ant=S.compras.filter(c=>mesDe(c.data||"")===somaMes(m,-1)).reduce((s,c)=>s+valor(c),0);
+  const dias=[...new Set(doMes.map(c=>c.data))];
+  $("gTitulo").textContent=`Gasto em ${nomeMes(m)}`;
+  $("gTotal").textContent=brl(tot);
+  $("gItens").textContent=doMes.reduce((s,c)=>s+(+c.qtd||0),0);
+  $("gDias").textContent=dias.length;
+  $("gMedia").textContent=brl(dias.length?tot/dias.length:0);
+  $("gComp").textContent=ant>0?(tot>=ant?`▲ ${brl(tot-ant)} a mais que o mês anterior`:`▼ ${brl(ant-tot)} a menos que o mês anterior`):"Sem compras no mês anterior";
+  // Por categoria
+  const porCat=Object.keys(CATS).map(c=>[c,doMes.filter(x=>x.cat===c).reduce((s,x)=>s+valor(x),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const maxC=Math.max(1,...porCat.map(x=>x[1]));
+  $("gCats").innerHTML=porCat.length?porCat.map(([c,v])=>`<div class="barra"><span>${CATS[c]} ${c}</span><div class="tr"><div class="fl" style="width:${v/maxC*100}%"></div></div><b>${brl(v)}</b></div>`).join(""):`<p style="color:var(--mut);margin:0">Nenhuma compra neste mês ainda.</p>`;
+  // Últimos 6 meses
+  const meses=[5,4,3,2,1,0].map(i=>somaMes(m,-i)).map(x=>[x,S.compras.filter(c=>mesDe(c.data||"")===x).reduce((s,c)=>s+valor(c),0)]);
+  const maxM=Math.max(1,...meses.map(x=>x[1]));
+  $("gMeses").innerHTML=meses.map(([x,v])=>`<div class="barra ${x===m?"atual":""}"><span>${mesCurto(x)}</span><div class="tr"><div class="fl" style="width:${v/maxM*100}%"></div></div><b>${brl(v)}</b></div>`).join("");
+  // Lista do mês
+  if(!doMes.length){$("gLista").innerHTML=`<p style="color:var(--mut);margin:0">Quando você marcar um produto como pego na lista, ele aparece aqui com o preço e a data.</p>`;return}
+  $("gLista").innerHTML=dias.sort().reverse().map(d=>{
+    const its=doMes.filter(c=>c.data===d);const [a,b,c]=d.split("-");
+    return `<div class="dia">📅 ${c}/${b}/${a} · ${brl(its.reduce((s,x)=>s+valor(x),0))}</div>`+its.map(i=>`
+      <div class="linha"><span>${CATS[i.cat]||"🛍️"}</span><div class="info">${esc(i.nome)}<br><small>${esc(i.qtd)} × ${brl(i.preco)}</small></div><b>${brl(valor(i))}</b>
+      <button class="ic" data-a="delG" data-id="${esc(i.id)}" aria-label="Apagar compra">🗑️</button></div>`).join("")}).join("");
+}
+const desenhar=()=>{salvarLocal();desenharLista();desenharCasa();desenharGastos()};
+
+// ================== Marcar como pego ==================
+const mesmoNome=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
+function registrarCompra(i){
+  const c={id:"c-"+i.id,nome:i.nome,qtd:i.qtd,preco:i.preco||0,cat:i.cat,data:hoje(),ts:Date.now()};
+  const j=S.compras.findIndex(x=>x.id===c.id);if(j>=0)S.compras[j]=c;else S.compras.push(c);put("compras",c);
+  const casa=S.casa.find(x=>mesmoNome(x.nome,i.nome));
+  if(casa){casa.qtd=(+casa.qtd||0)+(+i.qtd||0);put("casa",casa)}
+  else{const n={id:uid(),nome:i.nome,qtd:i.qtd,cat:i.cat};S.casa.push(n);put("casa",n)}
+  toast(`✅ ${i.nome} no carrinho · foi para "Em Casa"`);
+}
+function desfazerCompra(i){
+  S.compras=S.compras.filter(x=>x.id!=="c-"+i.id);apagar("compras","c-"+i.id);
+  const casa=S.casa.find(x=>mesmoNome(x.nome,i.nome));
+  if(casa){casa.qtd=Math.max(0,(+casa.qtd||0)-(+i.qtd||0));put("casa",casa)}
+}
+
+// ================== Formulários ==================
+$("fLista").addEventListener("submit",e=>{e.preventDefault();
+  const i={id:uid(),nome:$("lNome").value.trim(),qtd:+$("lQtd").value||1,preco:+$("lPreco").value||0,cat:$("lCat").value,ok:false};
+  S.lista.push(i);put("lista",i);
+  $("lNome").value="";$("lPreco").value="";$("lQtd").value=1;$("lendo").hidden=true;$("lNome").focus();toast("✅ Item adicionado");desenhar()});
+$("fCasa").addEventListener("submit",e=>{e.preventDefault();
+  const i={id:uid(),nome:$("cNome").value.trim(),qtd:Math.max(0,+$("cQtd").value||0),cat:$("cCat").value};
+  S.casa.push(i);put("casa",i);$("cNome").value="";$("cQtd").value=1;toast("✅ Produto adicionado");desenhar()});
+$("orc").addEventListener("input",e=>{S.orc=+e.target.value||0;salvarOrc();desenharLista()});
+$("busca").addEventListener("input",desenharCasa);
+$("mes").addEventListener("change",desenharGastos);
+$("mesAnt").addEventListener("click",()=>{$("mes").value=somaMes($("mes").value||mesDe(hoje()),-1);desenharGastos()});
+$("mesProx").addEventListener("click",()=>{$("mes").value=somaMes($("mes").value||mesDe(hoje()),1);desenharGastos()});
+$("limparComprados").addEventListener("click",()=>{
+  S.lista.filter(i=>i.ok).forEach(i=>apagar("lista",i.id));S.lista=S.lista.filter(i=>!i.ok);
+  toast("🧹 Itens pegos saíram da lista (os gastos continuam salvos)");desenhar()});
+$("limparLista").addEventListener("click",e=>{
+  const b=e.currentTarget;
+  if(b.dataset.conf){S.lista.forEach(i=>apagar("lista",i.id));S.lista=[];b.textContent="Limpar lista";delete b.dataset.conf;toast("🧹 Lista limpa");desenhar()}
+  else{b.dataset.conf=1;b.textContent="Clique de novo para confirmar";setTimeout(()=>{b.textContent="Limpar lista";delete b.dataset.conf},3000)}});
+
+// ================== Abas ==================
+const aba=n=>{for(const [k,v] of [["lista","Lista"],["casa","Casa"],["gastos","Gastos"]]){$("v"+v).hidden=n!==k;$("tab"+v).classList.toggle("on",n===k)}if(n==="gastos")desenharGastos()};
+$("tabLista").addEventListener("click",()=>aba("lista"));
+$("tabCasa").addEventListener("click",()=>aba("casa"));
+$("tabGastos").addEventListener("click",()=>aba("gastos"));
+
+// ================== Edição ==================
+let editando=null;
+function abrirEdicao(tipo,i){
+  editando={tipo,id:i.id};$("eNome").value=i.nome;$("eQtd").value=i.qtd;$("eCat").value=i.cat;
+  $("ePrecoL").hidden=tipo!=="lista";$("ePreco").value=i.preco||0;$("dlg").showModal();
+}
+$("eCanc").addEventListener("click",()=>$("dlg").close());
+$("eSalvar").addEventListener("click",()=>{
+  const {tipo,id}=editando;const i=S[tipo].find(x=>x.id===id);if(!i)return $("dlg").close();
+  i.nome=$("eNome").value.trim()||i.nome;i.qtd=Math.max(0,+$("eQtd").value||0);i.cat=$("eCat").value;
+  if(tipo==="lista"){i.preco=+$("ePreco").value||0;
+    const c=S.compras.find(x=>x.id==="c-"+i.id);if(c){Object.assign(c,{nome:i.nome,qtd:i.qtd,preco:i.preco,cat:i.cat});put("compras",c)}}
+  put(tipo,i);$("dlg").close();toast("✏️ Item atualizado");desenhar()});
+
+// ================== Cliques ==================
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;
+  const a=el.dataset.a,id=el.dataset.id;
+  const L=S.lista.find(x=>x.id===id),C=S.casa.find(x=>x.id===id);
+  if(a==="exemplos")return exemplos(id);
+  if(a==="ok"&&L){L.ok=el.checked;put("lista",L);if(L.ok)registrarCompra(L);else desfazerCompra(L)}
+  if(a==="delL"&&L){S.lista=S.lista.filter(x=>x.id!==id);apagar("lista",id)}
+  if(a==="edL"&&L)return abrirEdicao("lista",L);
+  if(a==="mais"&&C){C.qtd=(+C.qtd||0)+1;put("casa",C)}
+  if(a==="menos"&&C){C.qtd=Math.max(0,(+C.qtd||0)-1);put("casa",C)}
+  if(a==="delC"&&C){S.casa=S.casa.filter(x=>x.id!==id);apagar("casa",id)}
+  if(a==="edC"&&C)return abrirEdicao("casa",C);
+  if(a==="paraLista"&&C){const n={id:uid(),nome:C.nome,qtd:1,preco:0,cat:C.cat,ok:false};S.lista.push(n);put("lista",n);toast(`🛒 ${C.nome} foi para a lista`)}
+  if(a==="delG"){S.compras=S.compras.filter(x=>x.id!==id);apagar("compras",id);toast("🗑️ Compra apagada dos gastos")}
+  desenhar();
+});
+
+// ================== Foto do preço (o Claude lê a etiqueta) ==================
+let leitor=null;
+(async()=>{try{
+  const s=await window.claude?.use?.("sample");
+  if(s&&(await s.limits()).images){leitor=s;$("btnFoto").hidden=false}
+}catch(e){}})();
+function reduzir(file){return new Promise((ok,erro)=>{
+  const img=new Image();img.onload=()=>{
+    const k=Math.min(1,1280/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
+    c.toBlob(b=>b?ok(b):erro(),"image/jpeg",.85)};
+  img.onerror=erro;img.src=URL.createObjectURL(file)})}
+$("btnFoto").addEventListener("click",()=>$("fotoIn").click());
+$("fotoIn").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f||!leitor)return;
+  const b=$("btnFoto"),msg=$("lendo");
+  b.disabled=true;b.textContent="⏳ Lendo...";msg.hidden=false;msg.textContent="Lendo o preço da foto...";
+  try{
+    const blob=await reduzir(f);
+    const r=await leitor.json(
+`Esta é uma foto tirada num supermercado do Brasil: uma etiqueta de preço, uma prateleira ou a embalagem de um produto.
+Descubra o nome do produto e o preço em reais.
+Responda SOMENTE com JSON neste formato:
+{"nome": "nome curto do produto ou null", "preco": número em reais (ex: 7.99) ou null, "categoria": uma destas: ${Object.keys(CATS).join(", ")}}
+Se tiver preço normal e preço promocional, use o promocional. Se não der para ler, use null.`,
+      {images:[blob],modelTier:"default"});
+    if(r?.nome)$("lNome").value=r.nome;
+    if(typeof r?.preco==="number")$("lPreco").value=r.preco.toFixed(2);
+    if(r?.categoria&&CATS[r.categoria])$("lCat").value=r.categoria;
+    if(typeof r?.preco==="number"){msg.textContent=`✅ Achei: ${r.nome||"produto"} por ${brl(r.preco)}. Confira e clique em Adicionar.`;$("lQtd").focus()}
+    else msg.textContent="😕 Não consegui ler o preço. Tente uma foto mais de perto e com boa luz.";
+  }catch(err){
+    msg.textContent=err?.code==="not_granted"?"A leitura de fotos não foi permitida.":err?.code==="rate_limited"?"Muitas fotos seguidas. Espere um pouco e tente de novo.":"😕 Não deu para ler a foto. Tente de novo.";
+  }finally{b.disabled=false;b.textContent="📷 Foto do preço"}
+});
+
+desenhar();
+}
+</script>
+</body>
+</html>
