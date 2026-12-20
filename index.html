@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minha Lista de Mercado</title>
-<meta name="claude:search" content="Aplicativo de lista de compras de mercado com banco de dados: lista de compras com preços, categorias, orçamento e soma do que já está no carrinho, leitura do preço por foto da etiqueta, despensa com o que tem em casa e relatório de gastos do mês. Visual verde e moderno com cards arredondados. Também conhecido como lista de supermercado, controle de despensa ou controle de gastos com mercado.">
+<meta name="claude:search" content="Aplicativo de lista de compras de mercado com banco de dados: lista de compras com preços, categorias, orçamento e soma do que já está no carrinho, leitura do preço por foto da etiqueta, despensa com o que tem em casa e relatório de gastos do mês. Visual verde e moderno com cards arredondados. Cada produto pode ter um tipo (ex: macarrão parafuso) e a pessoa escolhe se está acabando. Também conhecido como lista de supermercado, controle de despensa ou controle de gastos com mercado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -52,14 +52,23 @@ main{max-width:1000px;margin:-46px auto 40px;padding:0 16px;position:relative}
 .foto{background:var(--soft);color:var(--g);font-weight:600;padding:12px 16px;min-height:48px;white-space:nowrap;border:2px dashed var(--g)}
 .foto:disabled{opacity:.6;cursor:wait}
 .lendo{grid-column:1/-1;color:var(--mut);font-size:14px;margin:0}
-.form{background:var(--card);border-radius:20px;padding:16px;display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr auto auto;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.05);margin-bottom:18px}
+.form{background:var(--card);border-radius:20px;padding:16px;display:flex;flex-wrap:wrap;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.05);margin-bottom:18px}
+.form>*{flex:1 1 150px}
+.form .nome{flex:2 1 200px}.form .tipo{flex:1.5 1 170px}.form .num{flex:0 1 110px}.form .btn,.form .foto{flex:0 0 auto}
 .form input,.form select,.busca{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-size:16px;min-height:48px;width:100%}
+.lendo{flex-basis:100%!important}
+.estados{display:flex;gap:6px;flex-wrap:wrap}
+.estados button{font-size:12px;font-weight:600;padding:8px 10px;min-height:40px;border-radius:20px;background:var(--soft);color:var(--mut);border:2px solid transparent}
+.estados button.on.e-b{background:#d8f3e0;color:#146b38;border-color:#3fb36b}
+.estados button.on.e-a{background:#fdf0cf;color:#8a6205;border-color:var(--yel)}
+.estados button.on.e-z{background:#fbdcd9;color:#a3241b;border-color:var(--red)}
+.tp{display:inline-block;background:var(--soft);color:var(--g);font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-left:4px;vertical-align:middle}
 .btn{background:var(--acc);color:#fff;font-weight:600;padding:12px 20px;min-height:48px;box-shadow:0 6px 14px rgba(255,122,61,.3);transition:.15s}
 .btn:hover{transform:translateY(-1px)}
 .sec{background:none;border:2px solid var(--line);padding:10px 16px;font-weight:500;min-height:44px;color:var(--mut)}
 .sec:hover{border-color:var(--red);color:var(--red)}
 .acoes{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0;justify-content:flex-end}
-@media(max-width:720px){.form{grid-template-columns:1fr 1fr}.form .nome,.form .btn{grid-column:1/-1}.abas button{font-size:13px}}
+@media(max-width:720px){.form .nome,.form .tipo,.form .btn{flex-basis:100%}.abas button{font-size:13px}}
 </style>
 <main>
   <nav class="abas">
@@ -77,9 +86,11 @@ main{max-width:1000px;margin:-46px auto 40px;padding:0 16px;position:relative}
     </div>
     <div id="aviso" class="aviso" hidden></div>
     <form class="form" id="fLista">
-      <input class="nome" id="lNome" placeholder="Nome do produto" required>
-      <input id="lQtd" type="number" min="1" value="1" aria-label="Quantidade">
-      <input id="lPreco" type="number" min="0" step="0.01" placeholder="Preço R$">
+      <input class="nome" id="lNome" placeholder="Produto (ex: Macarrão)" list="dlNomes" required>
+      <input class="tipo" id="lTipo" placeholder="Tipo (ex: Parafuso)" list="dlTiposL">
+      <input class="num" id="lQtd" type="number" min="1" value="1" aria-label="Quantidade">
+      <input class="num" id="lPreco" type="number" min="0" step="0.01" placeholder="Preço R$">
+      <datalist id="dlTiposL"></datalist>
       <select id="lCat" aria-label="Categoria"></select>
       <button type="button" class="foto" id="btnFoto" hidden>📷 Foto do preço</button>
       <button class="btn">+ Adicionar</button>
@@ -99,10 +110,13 @@ main{max-width:1000px;margin:-46px auto 40px;padding:0 16px;position:relative}
       <div class="stat"><small>🟡 Acabando</small><b id="cAcab" style="color:var(--yel)">0</b></div>
       <div class="stat"><small>🔴 Acabou</small><b id="cZero" style="color:var(--red)">0</b></div>
     </div>
-    <form class="form" id="fCasa" style="grid-template-columns:2fr 1fr 1.4fr auto">
-      <input class="nome" id="cNome" placeholder="Produto que tem em casa" required>
-      <input id="cQtd" type="number" min="0" value="1" aria-label="Quantidade">
+    <form class="form" id="fCasa">
+      <input class="nome" id="cNome" placeholder="Produto (ex: Macarrão)" list="dlNomes" required>
+      <input class="tipo" id="cTipo" placeholder="Tipo (ex: Espaguete)" list="dlTiposC">
+      <input class="num" id="cQtd" type="number" min="0" value="1" aria-label="Quantidade">
+      <select id="cEst" aria-label="Situação"><option value="bastante">🟢 Tem bastante</option><option value="acabando">🟡 Acabando</option><option value="acabou">🔴 Acabou</option></select>
       <select id="cCat" aria-label="Categoria"></select>
+      <datalist id="dlTiposC"></datalist><datalist id="dlNomes"></datalist>
       <button class="btn">+ Adicionar</button>
     </form>
     <input class="busca" id="busca" type="search" placeholder="🔍 Buscar produto em casa..." style="margin-bottom:18px">
@@ -184,7 +198,9 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 </style>
 <dialog id="dlg">
   <h3 style="margin-top:0">✏️ Editar item</h3>
-  <label>Nome<input id="eNome"></label>
+  <label>Nome<input id="eNome" list="dlNomes"></label>
+  <label>Tipo<input id="eTipo" list="dlTiposE" placeholder="Opcional"></label><datalist id="dlTiposE"></datalist>
+  <label id="eEstL">Situação<select id="eEst"><option value="bastante">🟢 Tem bastante</option><option value="acabando">🟡 Acabando</option><option value="acabou">🔴 Acabou</option></select></label>
   <label>Quantidade<input id="eQtd" type="number" min="0"></label>
   <label id="ePrecoL">Preço (R$)<input id="ePreco" type="number" min="0" step="0.01"></label>
   <label>Categoria<select id="eCat"></select></label>
@@ -284,10 +300,10 @@ function migrar(){
 
 // ================== Exemplos (só quando o usuário pede) ==================
 const EX_LISTA=[["Arroz 5kg",1,27.9,"Mercearia"],["Feijão 1kg",2,8.5,"Mercearia"],["Óleo de soja",1,7.9,"Mercearia"],["Café 500g",1,18.9,"Mercearia"],["Leite",6,5.2,"Laticínios"],["Ovos (dúzia)",1,12.9,"Carnes"],["Pão francês",1,9,"Padaria"],["Frango 1kg",2,13.9,"Carnes"],["Banana (kg)",1,6.5,"Hortifrúti"],["Detergente",2,2.9,"Limpeza"],["Papel higiênico",1,19.9,"Higiene"]];
-const EX_CASA=[["Açúcar",3,"Mercearia"],["Macarrão",1,"Mercearia"],["Sal",2,"Mercearia"],["Batata (kg)",0,"Hortifrúti"],["Sabonete",4,"Higiene"],["Sabão em pó",1,"Limpeza"],["Queijo",0,"Laticínios"],["Suco",2,"Bebidas"]];
+const EX_CASA=[["Açúcar","Refinado",3,"Mercearia","bastante"],["Macarrão","Parafuso",1,"Mercearia","acabando"],["Macarrão","Espaguete",3,"Mercearia","bastante"],["Arroz","Branco",1,"Mercearia","acabando"],["Feijão","Carioca",2,"Mercearia","bastante"],["Batata (kg)","",0,"Hortifrúti","acabou"],["Sabonete","",4,"Higiene","bastante"],["Queijo","Mussarela",0,"Laticínios","acabou"]];
 function exemplos(k){
   if(k==="lista")EX_LISTA.forEach(([nome,qtd,preco,cat])=>{const i={id:uid(),nome,qtd,preco,cat,ok:false};S.lista.push(i);put("lista",i)});
-  else EX_CASA.forEach(([nome,qtd,cat])=>{const i={id:uid(),nome,qtd,cat};S.casa.push(i);put("casa",i)});
+  else EX_CASA.forEach(([nome,tipo,qtd,cat,estado])=>{const i={id:uid(),nome,tipo,qtd,cat,estado};S.casa.push(i);put("casa",i)});
   toast("✨ Exemplos adicionados");desenhar();
 }
 
@@ -301,7 +317,41 @@ const opts=Object.entries(CATS).map(([c,e])=>`<option value="${c}">${e} ${c}</op
 $("orc").value=S.orc||"";
 $("mes").value=mesDe(hoje());
 
-const status=q=>q<=0?["t-z","🔴 Acabou"]:q<=1?["t-ac","🟡 Acabando"]:["t-ok","🟢 Tem bastante"];
+// ================== Situação (a pessoa escolhe) ==================
+const EST={bastante:["t-ok","🟢 Tem bastante","e-b","var(--g)"],acabando:["t-ac","🟡 Acabando","e-a","var(--yel)"],acabou:["t-z","🔴 Acabou","e-z","var(--red)"]};
+// Itens antigos sem situação escolhida usam a quantidade como palpite
+const estado=i=>EST[i.estado]?i.estado:(+i.qtd<=0?"acabou":+i.qtd<=1?"acabando":"bastante");
+
+// ================== Tipos de cada produto ==================
+const TIPOS={
+  "Macarrão":["Espaguete","Parafuso","Penne","Talharim","Ninho","Cotovelo","Padre-nosso","Lasanha","Fusilli","Instantâneo"],
+  "Arroz":["Branco","Integral","Parboilizado","Arbóreo"],
+  "Feijão":["Carioca","Preto","Fradinho","Branco","Rajado"],
+  "Leite":["Integral","Desnatado","Semidesnatado","Sem lactose","Em pó"],
+  "Café":["Tradicional","Extraforte","Solúvel","Cápsula"],
+  "Açúcar":["Refinado","Cristal","Mascavo","Demerara"],
+  "Óleo":["Soja","Girassol","Milho","Canola"],
+  "Farinha":["Trigo","Mandioca","Milho","Rosca"],
+  "Biscoito":["Recheado","Cream cracker","Maisena","Água e sal","Wafer"],
+  "Pão":["Francês","De forma","Integral","Bisnaguinha","De queijo"],
+  "Queijo":["Mussarela","Prato","Minas","Parmesão","Coalho"],
+  "Carne":["Moída","Patinho","Acém","Alcatra","Costela","Picanha"],
+  "Frango":["Peito","Coxa","Sobrecoxa","Asa","Inteiro","Filé"],
+  "Iogurte":["Natural","Morango","Grego","Líquido"],
+  "Suco":["Laranja","Uva","Caixinha","Em pó"],
+  "Refrigerante":["Cola","Guaraná","Laranja","Limão"],
+  "Sabão":["Em pó","Líquido","Em barra"],
+  "Molho de tomate":["Tradicional","Pizza","Bolonhesa","Extrato"]
+};
+const semAcento=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const tiposDe=nome=>{const n=semAcento(nome);const k=Object.keys(TIPOS).find(k=>n.startsWith(semAcento(k)));
+  const usados=[...S.lista,...S.casa].filter(i=>semAcento(i.nome)===n&&i.tipo).map(i=>i.tipo);
+  return [...new Set([...(k?TIPOS[k]:[]),...usados])]};
+const ligarTipos=(campo,lista)=>{const f=()=>$(lista).innerHTML=tiposDe($(campo).value).map(t=>`<option value="${esc(t)}">`).join("");$(campo).addEventListener("input",f);return f};
+const atTipoL=ligarTipos("lNome","dlTiposL"),atTipoC=ligarTipos("cNome","dlTiposC"),atTipoE=ligarTipos("eNome","dlTiposE");
+$("dlNomes").innerHTML=Object.keys(TIPOS).map(k=>`<option value="${k}">`).join("");
+const nomeHtml=i=>`${esc(i.nome)}${i.tipo?` <span class="tp">${esc(i.tipo)}</span>`:""}`;
+const nomeTxt=i=>i.nome+(i.tipo?" "+i.tipo:"");
 const vazio=(ic,txt,k)=>`<div class="vazio"><div>${ic}</div>${txt}${k?`<br><button class="sec" data-a="exemplos" data-id="${k}">✨ Carregar itens de exemplo</button>`:""}</div>`;
 
 // ================== Lista de compras ==================
@@ -319,7 +369,7 @@ function desenharLista(){
     return `<div class="grupo"><h3>${CATS[c]} ${c} <span>${its.length}</span></h3>${its.map(i=>`
       <div class="item ${i.ok?"ok":""}">
         <input type="checkbox" class="chk" data-a="ok" data-id="${esc(i.id)}" ${i.ok?"checked":""} aria-label="Marcar ${esc(i.nome)} como pego">
-        <div class="info"><b>${esc(i.nome)}</b><small>${esc(i.qtd)} × ${brl(i.preco)} = <strong>${brl(i.qtd*(i.preco||0))}</strong></small></div>
+        <div class="info"><b>${nomeHtml(i)}</b><small>${esc(i.qtd)} × ${brl(i.preco)} = <strong>${brl(i.qtd*(i.preco||0))}</strong></small></div>
         <button class="ic" data-a="edL" data-id="${esc(i.id)}" aria-label="Editar">✏️</button>
         <button class="ic" data-a="delL" data-id="${esc(i.id)}" aria-label="Excluir">🗑️</button>
       </div>`).join("")}</div>`}).join("")+
@@ -329,19 +379,20 @@ function desenharLista(){
 // ================== Em casa ==================
 function desenharCasa(){
   $("cTotal").textContent=S.casa.length;
-  $("cAcab").textContent=S.casa.filter(i=>i.qtd==1).length;
-  $("cZero").textContent=S.casa.filter(i=>i.qtd<=0).length;
-  const b=$("busca").value.trim().toLowerCase();
-  const f=S.casa.filter(i=>String(i.nome).toLowerCase().includes(b));
+  $("cAcab").textContent=S.casa.filter(i=>estado(i)==="acabando").length;
+  $("cZero").textContent=S.casa.filter(i=>estado(i)==="acabou").length;
+  const b=semAcento($("busca").value);
+  const f=S.casa.filter(i=>semAcento(nomeTxt(i)).includes(b));
   if(!f.length){$("casaGrupos").innerHTML=b?vazio("🔍","Nenhum produto encontrado."):vazio("🏠","Nada cadastrado em casa ainda.","casa");return}
   $("casaGrupos").innerHTML=Object.keys(CATS).map(c=>{
     const its=f.filter(i=>i.cat===c);if(!its.length)return"";
     return `<div class="grupo"><h3>${CATS[c]} ${c} <span>${its.length}</span></h3>${its.map(i=>{
-      const [cl,tx]=status(i.qtd);const naLista=S.lista.some(l=>String(l.nome).toLowerCase()===String(i.nome).toLowerCase()&&!l.ok);
-      return `<div class="item" style="border-left-color:${i.qtd<=0?"var(--red)":i.qtd<=1?"var(--yel)":"var(--g)"}">
-        <div class="info"><b>${esc(i.nome)}</b><span class="tag ${cl}">${tx}</span></div>
+      const e=estado(i);const naLista=S.lista.some(l=>mesmo(l,i)&&!l.ok);
+      return `<div class="item" style="border-left-color:${EST[e][3]}">
+        <div class="info"><b>${nomeHtml(i)}</b>
+          <div class="estados" role="group" aria-label="Situação de ${esc(i.nome)}">${Object.entries(EST).map(([k,v])=>`<button class="${v[2]} ${k===e?"on":""}" data-a="est" data-v="${k}" data-id="${esc(i.id)}" aria-pressed="${k===e}">${v[1]}</button>`).join("")}</div></div>
         <div class="qty"><button class="ic" data-a="menos" data-id="${esc(i.id)}" aria-label="Diminuir">−</button><b>${esc(i.qtd)}</b><button class="ic" data-a="mais" data-id="${esc(i.id)}" aria-label="Aumentar">+</button></div>
-        ${i.qtd<=1?(naLista?`<span class="tag t-ok">✔ Na lista</span>`:`<button class="addl" data-a="paraLista" data-id="${esc(i.id)}">🛒 Adicionar à lista</button>`):""}
+        ${e!=="bastante"?(naLista?`<span class="tag t-ok">✔ Na lista</span>`:`<button class="addl" data-a="paraLista" data-id="${esc(i.id)}">🛒 Adicionar à lista</button>`):""}
         <button class="ic" data-a="edC" data-id="${esc(i.id)}" aria-label="Editar">✏️</button>
         <button class="ic" data-a="delC" data-id="${esc(i.id)}" aria-label="Excluir">🗑️</button>
       </div>`}).join("")}</div>`}).join("");
@@ -374,35 +425,36 @@ function desenharGastos(){
   $("gLista").innerHTML=dias.sort().reverse().map(d=>{
     const its=doMes.filter(c=>c.data===d);const [a,b,c]=d.split("-");
     return `<div class="dia">📅 ${c}/${b}/${a} · ${brl(its.reduce((s,x)=>s+valor(x),0))}</div>`+its.map(i=>`
-      <div class="linha"><span>${CATS[i.cat]||"🛍️"}</span><div class="info">${esc(i.nome)}<br><small>${esc(i.qtd)} × ${brl(i.preco)}</small></div><b>${brl(valor(i))}</b>
+      <div class="linha"><span>${CATS[i.cat]||"🛍️"}</span><div class="info">${nomeHtml(i)}<br><small>${esc(i.qtd)} × ${brl(i.preco)}</small></div><b>${brl(valor(i))}</b>
       <button class="ic" data-a="delG" data-id="${esc(i.id)}" aria-label="Apagar compra">🗑️</button></div>`).join("")}).join("");
 }
 const desenhar=()=>{salvarLocal();desenharLista();desenharCasa();desenharGastos()};
 
 // ================== Marcar como pego ==================
-const mesmoNome=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
+// Mesmo produto = mesmo nome e mesmo tipo
+const mesmo=(a,b)=>semAcento(a.nome)===semAcento(b.nome)&&semAcento(a.tipo)===semAcento(b.tipo);
 function registrarCompra(i){
-  const c={id:"c-"+i.id,nome:i.nome,qtd:i.qtd,preco:i.preco||0,cat:i.cat,data:hoje(),ts:Date.now()};
+  const c={id:"c-"+i.id,nome:i.nome,tipo:i.tipo||"",qtd:i.qtd,preco:i.preco||0,cat:i.cat,data:hoje(),ts:Date.now()};
   const j=S.compras.findIndex(x=>x.id===c.id);if(j>=0)S.compras[j]=c;else S.compras.push(c);put("compras",c);
-  const casa=S.casa.find(x=>mesmoNome(x.nome,i.nome));
-  if(casa){casa.qtd=(+casa.qtd||0)+(+i.qtd||0);put("casa",casa)}
-  else{const n={id:uid(),nome:i.nome,qtd:i.qtd,cat:i.cat};S.casa.push(n);put("casa",n)}
-  toast(`✅ ${i.nome} no carrinho · foi para "Em Casa"`);
+  const casa=S.casa.find(x=>mesmo(x,i));
+  if(casa){casa.qtd=(+casa.qtd||0)+(+i.qtd||0);casa.estado="bastante";put("casa",casa)}
+  else{const n={id:uid(),nome:i.nome,tipo:i.tipo||"",qtd:i.qtd,cat:i.cat,estado:"bastante"};S.casa.push(n);put("casa",n)}
+  toast(`✅ ${nomeTxt(i)} no carrinho · foi para "Em Casa"`);
 }
 function desfazerCompra(i){
   S.compras=S.compras.filter(x=>x.id!=="c-"+i.id);apagar("compras","c-"+i.id);
-  const casa=S.casa.find(x=>mesmoNome(x.nome,i.nome));
+  const casa=S.casa.find(x=>mesmo(x,i));
   if(casa){casa.qtd=Math.max(0,(+casa.qtd||0)-(+i.qtd||0));put("casa",casa)}
 }
 
 // ================== Formulários ==================
 $("fLista").addEventListener("submit",e=>{e.preventDefault();
-  const i={id:uid(),nome:$("lNome").value.trim(),qtd:+$("lQtd").value||1,preco:+$("lPreco").value||0,cat:$("lCat").value,ok:false};
+  const i={id:uid(),nome:$("lNome").value.trim(),tipo:$("lTipo").value.trim(),qtd:+$("lQtd").value||1,preco:+$("lPreco").value||0,cat:$("lCat").value,ok:false};
   S.lista.push(i);put("lista",i);
-  $("lNome").value="";$("lPreco").value="";$("lQtd").value=1;$("lendo").hidden=true;$("lNome").focus();toast("✅ Item adicionado");desenhar()});
+  $("lNome").value="";$("lTipo").value="";$("lPreco").value="";$("lQtd").value=1;$("lendo").hidden=true;$("lNome").focus();toast("✅ Item adicionado");desenhar()});
 $("fCasa").addEventListener("submit",e=>{e.preventDefault();
-  const i={id:uid(),nome:$("cNome").value.trim(),qtd:Math.max(0,+$("cQtd").value||0),cat:$("cCat").value};
-  S.casa.push(i);put("casa",i);$("cNome").value="";$("cQtd").value=1;toast("✅ Produto adicionado");desenhar()});
+  const i={id:uid(),nome:$("cNome").value.trim(),tipo:$("cTipo").value.trim(),qtd:Math.max(0,+$("cQtd").value||0),cat:$("cCat").value,estado:$("cEst").value};
+  S.casa.push(i);put("casa",i);$("cNome").value="";$("cTipo").value="";$("cQtd").value=1;$("cEst").value="bastante";toast("✅ Produto adicionado");desenhar()});
 $("orc").addEventListener("input",e=>{S.orc=+e.target.value||0;salvarOrc();desenharLista()});
 $("busca").addEventListener("input",desenharCasa);
 $("mes").addEventListener("change",desenharGastos);
@@ -425,15 +477,17 @@ $("tabGastos").addEventListener("click",()=>aba("gastos"));
 // ================== Edição ==================
 let editando=null;
 function abrirEdicao(tipo,i){
-  editando={tipo,id:i.id};$("eNome").value=i.nome;$("eQtd").value=i.qtd;$("eCat").value=i.cat;
-  $("ePrecoL").hidden=tipo!=="lista";$("ePreco").value=i.preco||0;$("dlg").showModal();
+  editando={tipo,id:i.id};$("eNome").value=i.nome;$("eTipo").value=i.tipo||"";$("eQtd").value=i.qtd;$("eCat").value=i.cat;
+  $("ePrecoL").hidden=tipo!=="lista";$("ePreco").value=i.preco||0;
+  $("eEstL").hidden=tipo!=="casa";$("eEst").value=estado(i);atTipoE();$("dlg").showModal();
 }
 $("eCanc").addEventListener("click",()=>$("dlg").close());
 $("eSalvar").addEventListener("click",()=>{
   const {tipo,id}=editando;const i=S[tipo].find(x=>x.id===id);if(!i)return $("dlg").close();
-  i.nome=$("eNome").value.trim()||i.nome;i.qtd=Math.max(0,+$("eQtd").value||0);i.cat=$("eCat").value;
+  i.nome=$("eNome").value.trim()||i.nome;i.tipo=$("eTipo").value.trim();i.qtd=Math.max(0,+$("eQtd").value||0);i.cat=$("eCat").value;
+  if(tipo==="casa")i.estado=$("eEst").value;
   if(tipo==="lista"){i.preco=+$("ePreco").value||0;
-    const c=S.compras.find(x=>x.id==="c-"+i.id);if(c){Object.assign(c,{nome:i.nome,qtd:i.qtd,preco:i.preco,cat:i.cat});put("compras",c)}}
+    const c=S.compras.find(x=>x.id==="c-"+i.id);if(c){Object.assign(c,{nome:i.nome,tipo:i.tipo,qtd:i.qtd,preco:i.preco,cat:i.cat});put("compras",c)}}
   put(tipo,i);$("dlg").close();toast("✏️ Item atualizado");desenhar()});
 
 // ================== Cliques ==================
@@ -445,11 +499,12 @@ document.addEventListener("click",e=>{
   if(a==="ok"&&L){L.ok=el.checked;put("lista",L);if(L.ok)registrarCompra(L);else desfazerCompra(L)}
   if(a==="delL"&&L){S.lista=S.lista.filter(x=>x.id!==id);apagar("lista",id)}
   if(a==="edL"&&L)return abrirEdicao("lista",L);
+  if(a==="est"&&C){C.estado=el.dataset.v;put("casa",C)}
   if(a==="mais"&&C){C.qtd=(+C.qtd||0)+1;put("casa",C)}
   if(a==="menos"&&C){C.qtd=Math.max(0,(+C.qtd||0)-1);put("casa",C)}
   if(a==="delC"&&C){S.casa=S.casa.filter(x=>x.id!==id);apagar("casa",id)}
   if(a==="edC"&&C)return abrirEdicao("casa",C);
-  if(a==="paraLista"&&C){const n={id:uid(),nome:C.nome,qtd:1,preco:0,cat:C.cat,ok:false};S.lista.push(n);put("lista",n);toast(`🛒 ${C.nome} foi para a lista`)}
+  if(a==="paraLista"&&C){const n={id:uid(),nome:C.nome,tipo:C.tipo||"",qtd:1,preco:0,cat:C.cat,ok:false};S.lista.push(n);put("lista",n);toast(`🛒 ${nomeTxt(C)} foi para a lista`)}
   if(a==="delG"){S.compras=S.compras.filter(x=>x.id!==id);apagar("compras",id);toast("🗑️ Compra apagada dos gastos")}
   desenhar();
 });
@@ -478,10 +533,11 @@ $("fotoIn").addEventListener("change",async e=>{
 `Esta é uma foto tirada num supermercado do Brasil: uma etiqueta de preço, uma prateleira ou a embalagem de um produto.
 Descubra o nome do produto e o preço em reais.
 Responda SOMENTE com JSON neste formato:
-{"nome": "nome curto do produto ou null", "preco": número em reais (ex: 7.99) ou null, "categoria": uma destas: ${Object.keys(CATS).join(", ")}}
+{"nome": "nome curto do produto sem o tipo (ex: Macarrão) ou null", "tipo": "tipo ou variação (ex: Parafuso, Integral) ou null", "preco": número em reais (ex: 7.99) ou null, "categoria": uma destas: ${Object.keys(CATS).join(", ")}}
 Se tiver preço normal e preço promocional, use o promocional. Se não der para ler, use null.`,
       {images:[blob],modelTier:"default"});
-    if(r?.nome)$("lNome").value=r.nome;
+    if(r?.nome){$("lNome").value=r.nome;atTipoL()}
+    if(r?.tipo)$("lTipo").value=r.tipo;
     if(typeof r?.preco==="number")$("lPreco").value=r.preco.toFixed(2);
     if(r?.categoria&&CATS[r.categoria])$("lCat").value=r.categoria;
     if(typeof r?.preco==="number"){msg.textContent=`✅ Achei: ${r.nome||"produto"} por ${brl(r.preco)}. Confira e clique em Adicionar.`;$("lQtd").focus()}
