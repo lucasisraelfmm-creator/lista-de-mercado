@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minha Lista de Mercado</title>
-<meta name="claude:search" content="Aplicativo de lista de compras de mercado com banco de dados: lista de compras com preços, categorias, orçamento e soma do que já está no carrinho, leitura do preço por foto da etiqueta, despensa com o que tem em casa e relatório de gastos do mês. Visual verde e moderno com cards arredondados. Cada produto pode ter um tipo (ex: macarrão parafuso) e a pessoa escolhe se está acabando. Também conhecido como lista de supermercado, controle de despensa ou controle de gastos com mercado.">
+<meta name="claude:search" content="Aplicativo de lista de compras de mercado com banco de dados: lista de compras com preços, categorias, orçamento e soma do que já está no carrinho, leitura do preço por foto da etiqueta, despensa com o que tem em casa e relatório de gastos do mês. Visual verde e moderno com cards arredondados. Tem login e amizades por código para amigos verem o que a pessoa precisa. Cada produto pode ter um tipo (ex: macarrão parafuso) e a pessoa escolhe se está acabando. Também conhecido como lista de supermercado compartilhada com amigos, controle de despensa ou controle de gastos com mercado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f7f1,#0d1a12);--card:light-dark(#fff,#15261b);--ink:light-dark(#14281b,#e6f2e8);--mut:light-dark(#5f7566,#93ab99);--line:light-dark(#e1ebe2,#24382a);--g:#1f8a4c;--gd:#0f5c31;--acc:#ff7a3d;--red:#e2483d;--yel:#f2b632;--soft:light-dark(#e6f4ea,#1b3323)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px}
@@ -27,6 +28,18 @@ header h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:0;font-weight:8
 header p{margin:6px 0 0;opacity:.85}
 .cesta{font-size:clamp(60px,12vw,96px);line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
 header .bolha{position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+.sairb{background:none;color:#fff;text-decoration:underline;padding:0;font-size:13px;border-radius:0}
+#nuvem[data-entrar]{cursor:pointer;text-decoration:underline}
+.login{position:fixed;inset:0;z-index:20;background:linear-gradient(135deg,var(--gd),var(--g));display:grid;place-items:center;padding:16px;overflow:auto}
+.login .cx{background:var(--card);color:var(--ink);border-radius:24px;padding:28px 22px;width:min(400px,100%);box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}
+.login h2{margin:6px 0 4px;font-size:28px;line-height:1.1}
+.login p{color:var(--mut);margin:0 0 18px}
+.login input{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-size:16px;min-height:48px;margin-bottom:10px}
+.login .gg{width:100%;background:#fff;color:#222;border:2px solid var(--line);font-weight:600;min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px}
+.login .ou{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:14px 0}.login .ou::before,.login .ou::after{content:"";flex:1;height:1px;background:var(--line)}
+.login .dois{display:flex;gap:8px}.login .dois button{flex:1}
+.login .lk{background:none;color:var(--g);font-weight:500;text-decoration:underline;padding:8px;margin-top:6px;font-size:14px}
+#lgMsg{min-height:22px;font-size:14px;margin:8px 0 0;font-weight:500}
 .nuvem{display:inline-block;margin-top:10px;background:rgba(255,255,255,.16);padding:4px 12px;border-radius:20px;font-size:13px}
 </style>
 <header>
@@ -34,14 +47,14 @@ header .bolha{position:absolute;border-radius:50%;background:rgba(255,255,255,.0
   <span class="bolha" style="width:140px;height:140px;left:40%;bottom:-70px"></span>
   <div class="in">
     <div class="cesta">🧺</div>
-    <div><h1>Minha Lista de Mercado</h1><p>Organize suas compras, veja o que tem em casa e quanto gastou no mês.</p><span class="nuvem" id="nuvem">⏳ Conectando ao banco de dados...</span></div>
+    <div><h1>Minha Lista de Mercado</h1><p>Organize suas compras, veja o que tem em casa e quanto gastou no mês.</p><span class="nuvem" id="nuvem">⏳ Conectando ao banco de dados...</span> <span class="nuvem" id="conta" hidden>👤 <span id="contaNome"></span> · <button id="sair" class="sairb">Sair</button></span></div>
   </div>
 </header>
 
 <style>
 main{max-width:1000px;margin:-46px auto 40px;padding:0 16px;position:relative}
 .abas{display:flex;gap:6px;background:var(--card);padding:6px;border-radius:18px;box-shadow:0 10px 30px rgba(15,92,49,.15);margin-bottom:18px}
-.abas button{flex:1;padding:12px 6px;background:none;font-weight:600;color:var(--mut);min-height:48px;transition:.2s;font-size:15px}
+.abas button{flex:1;padding:12px 4px;background:none;font-weight:600;color:var(--mut);min-height:48px;transition:.2s;font-size:15px}
 .abas button.on{background:var(--g);color:#fff;box-shadow:0 6px 14px rgba(31,138,76,.35)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
 .stat{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
@@ -68,13 +81,14 @@ main{max-width:1000px;margin:-46px auto 40px;padding:0 16px;position:relative}
 .sec{background:none;border:2px solid var(--line);padding:10px 16px;font-weight:500;min-height:44px;color:var(--mut)}
 .sec:hover{border-color:var(--red);color:var(--red)}
 .acoes{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0;justify-content:flex-end}
-@media(max-width:720px){.form .nome,.form .tipo,.form .btn{flex-basis:100%}.abas button{font-size:13px}}
+@media(max-width:720px){.form .nome,.form .tipo,.form .btn{flex-basis:100%}.abas button{font-size:12px}}
 </style>
 <main>
   <nav class="abas">
     <button id="tabLista" class="on">🛒 Lista</button>
     <button id="tabCasa">🏠 Em Casa</button>
     <button id="tabGastos">📊 Gastos</button>
+    <button id="tabAmigos">👥 Amigos</button>
   </nav>
 
   <section id="vLista">
@@ -164,6 +178,35 @@ main{max-width:1000px;margin:-46px auto 40px;padding:0 16px;position:relative}
     </div>
     <div class="painel"><h3>Tudo o que foi comprado no mês</h3><div id="gLista"></div></div>
   </section>
+<style>
+.codigo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;border-radius:22px;padding:20px;margin-bottom:16px}
+.codigo b{font-size:clamp(30px,7vw,42px);letter-spacing:4px;font-weight:800;line-height:1}
+.codigo small{display:block;opacity:.85}
+.codigo .btn{background:#fff;color:var(--g);box-shadow:none}
+.amg{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.amg .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.amg .av{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--g);flex:none}
+.amg .top .info{flex:1 1 140px}.amg small{color:var(--mut)}
+.amg .ver{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.amg .ver li{padding:3px 0}.amg .ver ul{margin:4px 0 10px;padding-left:20px}
+.ok2{background:var(--g);color:#fff;font-weight:600;padding:10px 14px;min-height:44px}
+</style>
+  <section id="vAmigos" hidden>
+    <div id="amSemLogin" class="vazio"><div>👥</div>As amizades funcionam no site do GitHub, quando você entra com a sua conta.<br><button class="btn" id="amEntrar" style="margin-top:12px">Entrar na minha conta</button></div>
+    <div id="amComLogin" hidden>
+      <div class="codigo"><div style="flex:1 1 200px"><small>Seu código de amizade</small><b id="meuCodigo">------</b><small id="meuNome" style="margin-top:6px"></small></div>
+        <button class="btn" id="copiarCodigo">📋 Copiar código</button></div>
+      <form class="form" id="fAmigo">
+        <input class="nome" id="codAmigo" placeholder="Código do seu amigo (ex: K7P2QX)" maxlength="6" required style="text-transform:uppercase">
+        <button class="btn">➕ Adicionar amigo</button>
+        <p class="lendo" id="amMsg" hidden></p>
+      </form>
+      <div class="painel" id="pnRecebidos" hidden><h3>📩 Pedidos de amizade</h3><div id="recebidos"></div></div>
+      <div class="painel"><h3>👥 Meus amigos</h3><div id="listaAmigos"></div></div>
+      <div class="painel" id="pnEnviados" hidden><h3>⏳ Pedidos que você enviou</h3><div id="enviados"></div></div>
+      <div class="painel"><h3>✏️ Seu nome para os amigos</h3><form class="form" id="fNome" style="box-shadow:none;padding:0;margin:0"><input class="nome" id="novoNome" maxlength="40" required><button class="btn">Salvar</button></form></div>
+    </div>
+  </section>
 </main>
 
 <style>
@@ -196,6 +239,23 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog input,dialog select{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;margin:4px 0 10px;font-size:16px}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 </style>
+<div class="login" id="login" hidden>
+  <div class="cx">
+    <div style="font-size:56px">🧺</div>
+    <h2>Minha Lista de Mercado</h2>
+    <p>Entre na sua conta para não perder sua lista e ver tudo em qualquer celular ou computador.</p>
+    <button class="gg" id="lgGoogle"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1C42.7 36.8 45 31.1 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.8-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10l7.3-5.7z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.1 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>Entrar com Google</button>
+    <div class="ou">ou com e-mail</div>
+    <form id="lgForm">
+      <input id="lgEmail" type="email" placeholder="Seu e-mail" autocomplete="email" required>
+      <input id="lgSenha" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password" required minlength="6">
+      <div class="dois"><button class="btn" id="lgEntrar">Entrar</button><button class="sec" id="lgCriar" style="color:var(--ink)">Criar conta</button></div>
+    </form>
+    <p id="lgMsg"></p>
+    <button class="lk" id="lgEsqueci">Esqueci minha senha</button><br>
+    <button class="lk" id="lgSemConta" style="color:var(--mut)">Usar sem conta (só neste aparelho)</button>
+  </div>
+</div>
 <dialog id="dlg">
   <h3 style="margin-top:0">✏️ Editar item</h3>
   <label>Nome<input id="eNome" list="dlNomes"></label>
@@ -209,7 +269,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
   </div>
 </dialog>
 <div class="toast" id="toast"></div>
-<footer>Seus dados ficam salvos no banco de dados, só para você. Os itens de exemplo podem ser editados ou apagados.</footer>
+<footer>Seus dados ficam salvos na sua conta, só para você. Os itens de exemplo podem ser editados ou apagados.</footer>
 
 <script>
 {
@@ -228,7 +288,7 @@ const somaMes=(m,v)=>{let [a,b]=m.split("-").map(Number);b+=v;while(b<1){b+=12;a
 
 // ================== Estado ==================
 const S={lista:[],casa:[],compras:[],orc:0};
-let modo="local",refs=null;
+let modo="local",refs=null,migrado=false,dadosProntos=false;
 
 // ================== Armazenamento ==================
 // Local (reserva, quando o banco de dados não está disponível)
@@ -258,34 +318,181 @@ function salvarOrc(){
   tOrc=setTimeout(()=>{if(modo==="db")gravar(refs.cfg,()=>refs.cfg.set({orc:S.orc}));else salvarLocal()},600);
 }
 
-// Conecta ao banco de dados
-(async()=>{
-  let db=null,id=null;
-  try{db=await window.claude?.use?.("db");const u=await window.claude?.use?.("user");id=u?await u.id():null}catch(e){}
-  if(!db||!id){$("nuvem").textContent="💾 Salvo neste navegador";desenhar();return}
-  const base=db.doc(`data/users/${id}/app`);
-  refs={lista:base.collection("lista"),casa:base.collection("casa"),compras:base.collection("compras"),cfg:db.doc(`data/users/${id}/config`)};
-  modo="db";
+// ================== Banco de dados ==================
+// Liga a página a um banco (do Claude ou do Firebase) e escuta as mudanças
+let desligar=[];
+function ligar(r,nomeBanco){
+  desligar.forEach(f=>{try{f()}catch(e){}});desligar=[];
+  refs=r;modo="db";migrado=false;dadosProntos=false;
   const ok={};
   const t=setTimeout(()=>{$("nuvem").textContent="⚠️ Sem conexão com o banco de dados por enquanto"},10000);
-  const pronto=()=>{if(ok.lista&&ok.casa&&ok.compras&&ok.cfg){clearTimeout(t);$("nuvem").textContent="☁️ Salvo no banco de dados";migrar()}};
+  const pronto=()=>{if(ok.lista&&ok.casa&&ok.compras&&ok.cfg){clearTimeout(t);$("nuvem").textContent="☁️ Salvo "+nomeBanco;dadosProntos=true;migrar();publicarCompartilhado()}};
   for(const k of ["lista","casa","compras"]){
-    refs[k].onSnapshot(s=>{
+    desligar.push(refs[k].onSnapshot(s=>{
       S[k]=s.docs.map(d=>({...d.data(),id:d.id}));
       if(!s.metadata.fromCache){ok[k]=true;pronto()}
       desenhar();
-    },e=>{clearTimeout(t);$("nuvem").textContent="⚠️ Banco de dados indisponível agora"});
+    },e=>{clearTimeout(t);$("nuvem").textContent="⚠️ Banco de dados indisponível agora"}));
   }
-  refs.cfg.onSnapshot(s=>{
+  desligar.push(refs.cfg.onSnapshot(s=>{
     S.orc=s.exists?(+s.data().orc||0):0;
     if(document.activeElement!==$("orc"))$("orc").value=S.orc||"";
     if(!s.metadata.fromCache){ok.cfg=true;pronto()}
     desenharLista();
-  },()=>{});
+  },()=>{}));
+}
+
+// ================== Firebase (login do site no GitHub) ==================
+// Cole aqui a configuração do seu projeto Firebase (Configurações do projeto > Seus apps > Config)
+const FIREBASE_CONFIG=null;
+const FB="https://www.gstatic.com/firebasejs/10.12.2/";
+let fbAuth=null,A=null;
+const ERROS={"auth/invalid-email":"E-mail inválido.","auth/invalid-credential":"E-mail ou senha incorretos.","auth/wrong-password":"E-mail ou senha incorretos.","auth/user-not-found":"Não existe conta com esse e-mail.","auth/email-already-in-use":"Já existe uma conta com esse e-mail. Clique em Entrar.","auth/weak-password":"A senha precisa ter pelo menos 6 caracteres.","auth/popup-closed-by-user":"A janela do Google foi fechada.","auth/too-many-requests":"Muitas tentativas. Espere um pouco.","auth/network-request-failed":"Sem internet. Verifique a conexão.","auth/unauthorized-domain":"Este site ainda não foi autorizado no Firebase."};
+const msgLogin=(t,ok)=>{const m=$("lgMsg");m.textContent=t;m.style.color=ok?"var(--g)":"var(--red)"};
+async function iniciarFirebase(){
+  const [App,Auth,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")]);
+  A=Auth;const app=App.initializeApp(FIREBASE_CONFIG);fbAuth=Auth.getAuth(app);
+  const fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache()});FX={F,fs};
+  // Deixa o Firestore com o mesmo jeito de uso do banco do Claude
+  const col=(uid,nome)=>{const c=F.collection(fs,"users",uid,nome);return{
+    doc:id=>{const r=F.doc(c,id);return{path:r.path,set:d=>F.setDoc(r,d),delete:()=>F.deleteDoc(r)}},
+    onSnapshot:(n,e)=>F.onSnapshot(c,{includeMetadataChanges:true},n,e)}};
+  const cfg=uid=>{const r=F.doc(fs,"users",uid,"config","geral");return{path:r.path,set:d=>F.setDoc(r,d),
+    onSnapshot:(n,e)=>F.onSnapshot(r,{includeMetadataChanges:true},s=>n({exists:s.exists(),data:()=>s.data(),metadata:s.metadata}),e)}};
+  Auth.onAuthStateChanged(fbAuth,u=>{
+    if(u){
+      $("login").hidden=true;$("conta").hidden=false;$("contaNome").textContent=u.displayName||u.email||"Conectado";
+      S.lista=[];S.casa=[];S.compras=[];desenhar();
+      ligar({lista:col(u.uid,"lista"),casa:col(u.uid,"casa"),compras:col(u.uid,"compras"),cfg:cfg(u.uid)},"na sua conta");
+      ligarAmigos(u);
+    }else{
+      desligar.forEach(f=>{try{f()}catch(e){}});desligar=[];desligarTudoAmigos();
+      if(modo==="db"){modo="local";S.lista=[];S.casa=[];S.compras=[];S.orc=0;$("orc").value="";desenhar()}
+      $("conta").hidden=true;$("login").hidden=false;$("nuvem").textContent="🔒 Entre para salvar na nuvem";
+    }
+  });
+}
+$("lgGoogle").addEventListener("click",async()=>{if(!fbAuth)return;
+  try{await A.signInWithPopup(fbAuth,new A.GoogleAuthProvider())}catch(e){msgLogin(ERROS[e.code]||"Não deu para entrar com o Google.")}});
+$("lgForm").addEventListener("submit",async e=>{e.preventDefault();if(!fbAuth)return;
+  const criar=e.submitter?.id==="lgCriar";
+  try{msgLogin(criar?"Criando conta...":"Entrando...",true);
+    if(criar)await A.createUserWithEmailAndPassword(fbAuth,$("lgEmail").value.trim(),$("lgSenha").value);
+    else await A.signInWithEmailAndPassword(fbAuth,$("lgEmail").value.trim(),$("lgSenha").value);
+    $("lgSenha").value="";msgLogin("")}
+  catch(err){msgLogin(ERROS[err.code]||"Não deu certo. Tente de novo.")}});
+$("lgEsqueci").addEventListener("click",async()=>{if(!fbAuth)return;
+  const em=$("lgEmail").value.trim();if(!em)return msgLogin("Digite seu e-mail primeiro.");
+  try{await A.sendPasswordResetEmail(fbAuth,em);msgLogin("📧 Enviamos um link para criar uma nova senha.",true)}catch(e){msgLogin(ERROS[e.code]||"Não deu para enviar o e-mail.")}});
+$("lgSemConta").addEventListener("click",()=>{$("login").hidden=true;$("nuvem").textContent="💾 Salvo só neste navegador · Entrar";$("nuvem").dataset.entrar=1});
+$("nuvem").addEventListener("click",()=>{if($("nuvem").dataset.entrar&&fbAuth){$("login").hidden=false}});
+$("sair").addEventListener("click",()=>fbAuth&&A.signOut(fbAuth));
+
+// ================== Amizades ==================
+// Cada pessoa tem um código. Amigos aceitos veem a sua lista do que está precisando.
+let FX=null,eu=null,perfil=null,enviados=[],recebidos=[],desligarAmigos=[],abertos={},vistos={},ultimoComp="";
+const gerarCodigo=()=>Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
+const amMsg=(t,ok)=>{const m=$("amMsg");m.hidden=!t;m.textContent=t;m.style.color=ok?"var(--g)":"var(--red)"};
+function ligarAmigos(u){
+  const {F,fs}=FX;eu=u.uid;
+  const pr=F.doc(fs,"perfis",eu);
+  desligarAmigos.push(F.onSnapshot(pr,async s=>{
+    if(!s.exists()){await F.setDoc(pr,{nome:(u.displayName||u.email||"Amigo").split("@")[0].slice(0,40),codigo:gerarCodigo()});return}
+    perfil=s.data();desenharAmigos();publicarCompartilhado();
+  },()=>{}));
+  const q=(campo)=>F.query(F.collection(fs,"amizades"),F.where(campo,"==",eu));
+  desligarAmigos.push(F.onSnapshot(q("de"),s=>{enviados=s.docs.map(d=>({...d.data(),id:d.id}));desenharAmigos()},()=>{}));
+  desligarAmigos.push(F.onSnapshot(q("para"),s=>{recebidos=s.docs.map(d=>({...d.data(),id:d.id}));desenharAmigos()},()=>{}));
+}
+function desligarTudoAmigos(){desligarAmigos.forEach(f=>{try{f()}catch(e){}});desligarAmigos=[];Object.values(abertos).forEach(f=>f());abertos={};vistos={};eu=null;perfil=null;enviados=[];recebidos=[];ultimoComp="";desenharAmigos()}
+// Publica o que estou precisando, para os amigos verem
+let tComp;
+function publicarCompartilhado(){
+  if(!FX||!eu||!perfil||!dadosProntos)return;
+  clearTimeout(tComp);tComp=setTimeout(()=>{
+    const dados={nome:perfil.nome,
+      precisando:S.lista.map(i=>({nome:i.nome,tipo:i.tipo||"",qtd:i.qtd,cat:i.cat,ok:!!i.ok})),
+      acabando:S.casa.filter(i=>estado(i)!=="bastante").map(i=>({nome:i.nome,tipo:i.tipo||"",cat:i.cat,estado:estado(i)}))};
+    const j=JSON.stringify(dados);if(j===ultimoComp)return;ultimoComp=j;
+    const r=FX.F.doc(FX.fs,"compartilhado",eu);gravar({path:r.path},()=>FX.F.setDoc(r,{...dados,atualizado:Date.now()}));
+  },1200);
+}
+function desenharAmigos(){
+  const logado=!!(FX&&eu);$("amSemLogin").hidden=logado;$("amComLogin").hidden=!logado;
+  $("amEntrar").hidden=!fbAuth;
+  if(!logado)return;
+  $("meuCodigo").textContent=perfil?.codigo||"------";$("meuNome").textContent=perfil?`Aparece para os amigos como: ${perfil.nome}`:"";
+  if(perfil&&document.activeElement!==$("novoNome"))$("novoNome").value=perfil.nome;
+  const amigos=[...enviados.filter(a=>a.status==="aceito").map(a=>({id:a.id,uid:a.para,nome:a.paraNome})),...recebidos.filter(a=>a.status==="aceito").map(a=>({id:a.id,uid:a.de,nome:a.deNome}))];
+  const av=n=>esc(String(n||"?").trim().charAt(0).toUpperCase());
+  const rec=recebidos.filter(a=>a.status==="pendente"),env=enviados.filter(a=>a.status==="pendente");
+  $("pnRecebidos").hidden=!rec.length;$("pnEnviados").hidden=!env.length;
+  $("recebidos").innerHTML=rec.map(a=>`<div class="amg"><div class="top"><div class="av">${av(a.deNome)}</div><div class="info"><b>${esc(a.deNome)}</b><br><small>quer ser seu amigo</small></div>
+    <button class="ok2" data-a="aceitar" data-id="${esc(a.id)}">✔ Aceitar</button><button class="sec" data-a="desfazerAm" data-id="${esc(a.id)}">Recusar</button></div></div>`).join("");
+  $("enviados").innerHTML=env.map(a=>`<div class="amg"><div class="top"><div class="av">${av(a.paraNome)}</div><div class="info"><b>${esc(a.paraNome)}</b><br><small>esperando aceitar</small></div>
+    <button class="sec" data-a="desfazerAm" data-id="${esc(a.id)}">Cancelar</button></div></div>`).join("");
+  $("listaAmigos").innerHTML=amigos.length?amigos.map(a=>{
+    const v=vistos[a.uid];let corpo="";
+    if(abertos[a.uid]){
+      if(!v)corpo=`<p style="color:var(--mut)">Carregando...</p>`;
+      else if(v.erro)corpo=`<p style="color:var(--mut)">Não deu para ver a lista agora.</p>`;
+      else{const prec=(v.precisando||[]).filter(i=>!i.ok),ac=v.acabando||[];
+        corpo=`<b>🛒 Precisa comprar (${prec.length})</b>`+(prec.length?`<ul>${prec.map(i=>`<li>${CATS[i.cat]||""} ${nomeHtml(i)} <small>× ${esc(i.qtd)}</small></li>`).join("")}</ul>`:`<p style="color:var(--mut);margin:4px 0 10px">Nada na lista agora.</p>`)+
+          (ac.length?`<b>🏠 Acabando em casa</b><ul>${ac.map(i=>`<li>${nomeHtml(i)} <span class="tag ${EST[i.estado]?.[0]||""}">${EST[i.estado]?.[1]||""}</span></li>`).join("")}</ul>`:"")+
+          (v.atualizado?`<small>Atualizado em ${new Date(v.atualizado).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</small>`:"")}}
+    return `<div class="amg"><div class="top"><div class="av">${av(v?.nome||a.nome)}</div><div class="info"><b>${esc(v?.nome||a.nome)}</b></div>
+      <button class="ok2" data-a="verAmigo" data-id="${esc(a.uid)}">${abertos[a.uid]?"Fechar":"👀 Ver o que precisa"}</button>
+      <button class="ic" data-a="desfazerAm" data-id="${esc(a.id)}" aria-label="Remover amigo" title="Remover amigo">🗑️</button></div>${abertos[a.uid]?`<div class="ver">${corpo}</div>`:""}</div>`}).join("")
+    :`<p style="color:var(--mut);margin:0">Você ainda não tem amigos aqui. Mande seu código para alguém ou digite o código de um amigo acima.</p>`;
+}
+$("copiarCodigo").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(perfil?.codigo||"");toast("📋 Código copiado")}catch(e){toast("Seu código: "+(perfil?.codigo||""))}});
+$("amEntrar").addEventListener("click",()=>{$("login").hidden=false});
+$("fAmigo").addEventListener("submit",async e=>{e.preventDefault();if(!FX||!eu||!perfil)return;
+  const {F,fs}=FX;const cod=$("codAmigo").value.trim().toUpperCase();
+  if(cod===perfil.codigo)return amMsg("Esse é o seu próprio código 😄");
+  try{amMsg("Procurando...",true);
+    const r=await F.getDocs(F.query(F.collection(fs,"perfis"),F.where("codigo","==",cod),F.limit(1)));
+    if(r.empty)return amMsg("Nenhuma pessoa com esse código.");
+    const ele=r.docs[0];const dele=recebidos.find(a=>a.de===ele.id);
+    if(dele){await F.updateDoc(F.doc(fs,"amizades",dele.id),{status:"aceito"});amMsg(`🎉 Agora você e ${ele.data().nome} são amigos!`,true)}
+    else if(enviados.some(a=>a.para===ele.id))amMsg("Você já mandou pedido para essa pessoa.");
+    else{await F.setDoc(F.doc(fs,"amizades",eu+"_"+ele.id),{de:eu,para:ele.id,deNome:perfil.nome,paraNome:ele.data().nome,status:"pendente",em:Date.now()});amMsg(`📨 Pedido enviado para ${ele.data().nome}!`,true)}
+    $("codAmigo").value="";
+  }catch(err){amMsg("Não deu certo. Tente de novo.")}});
+$("fNome").addEventListener("submit",async e=>{e.preventDefault();if(!FX||!eu)return;
+  try{await FX.F.updateDoc(FX.F.doc(FX.fs,"perfis",eu),{nome:$("novoNome").value.trim().slice(0,40)});toast("✏️ Nome salvo")}catch(err){toast("Não deu para salvar o nome")}});
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]");if(!el||!FX)return;const {F,fs}=FX,id=el.dataset.id;
+  try{
+    if(el.dataset.a==="aceitar"){await F.updateDoc(F.doc(fs,"amizades",id),{status:"aceito"});toast("🎉 Amizade aceita")}
+    if(el.dataset.a==="desfazerAm"){await F.deleteDoc(F.doc(fs,"amizades",id))}
+    if(el.dataset.a==="verAmigo"){
+      if(abertos[id]){abertos[id]();delete abertos[id];delete vistos[id]}
+      else abertos[id]=F.onSnapshot(F.doc(fs,"compartilhado",id),s=>{vistos[id]=s.exists()?s.data():{precisando:[],acabando:[]};desenharAmigos()},()=>{vistos[id]={erro:1};desenharAmigos()});
+      desenharAmigos();
+    }
+  }catch(err){toast("Não deu certo. Tente de novo.")}
+});
+
+// ================== Escolhe onde salvar ==================
+(async()=>{
+  await null; // espera o resto da página carregar
+  // 1) Dentro do Claude: usa o banco de dados do Claude
+  let db=null,id=null;
+  if(window.claude?.use){try{db=await window.claude.use("db");const u=await window.claude.use("user");id=u?await u.id():null}catch(e){}}
+  if(db&&id){
+    const base=db.doc(`data/users/${id}/app`);
+    return ligar({lista:base.collection("lista"),casa:base.collection("casa"),compras:base.collection("compras"),cfg:db.doc(`data/users/${id}/config`)},"no banco de dados");
+  }
+  // 2) No GitHub com Firebase configurado: pede login
+  if(FIREBASE_CONFIG){
+    try{$("nuvem").textContent="⏳ Carregando login...";await iniciarFirebase();return}catch(e){}
+  }
+  // 3) Sem banco: salva neste navegador
+  $("nuvem").textContent="💾 Salvo neste navegador";desenhar();
 })();
 
 // Traz para o banco de dados o que estava salvo só neste navegador (versão antiga do site)
-let migrado=false;
 function migrar(){
   if(migrado)return;migrado=true;
   try{if(localStorage.getItem(LKEY+"Migrado"))return}catch(e){return}
@@ -428,7 +635,7 @@ function desenharGastos(){
       <div class="linha"><span>${CATS[i.cat]||"🛍️"}</span><div class="info">${nomeHtml(i)}<br><small>${esc(i.qtd)} × ${brl(i.preco)}</small></div><b>${brl(valor(i))}</b>
       <button class="ic" data-a="delG" data-id="${esc(i.id)}" aria-label="Apagar compra">🗑️</button></div>`).join("")}).join("");
 }
-const desenhar=()=>{salvarLocal();desenharLista();desenharCasa();desenharGastos()};
+const desenhar=()=>{salvarLocal();desenharLista();desenharCasa();desenharGastos();if(typeof publicarCompartilhado==="function")publicarCompartilhado()};
 
 // ================== Marcar como pego ==================
 // Mesmo produto = mesmo nome e mesmo tipo
@@ -469,10 +676,11 @@ $("limparLista").addEventListener("click",e=>{
   else{b.dataset.conf=1;b.textContent="Clique de novo para confirmar";setTimeout(()=>{b.textContent="Limpar lista";delete b.dataset.conf},3000)}});
 
 // ================== Abas ==================
-const aba=n=>{for(const [k,v] of [["lista","Lista"],["casa","Casa"],["gastos","Gastos"]]){$("v"+v).hidden=n!==k;$("tab"+v).classList.toggle("on",n===k)}if(n==="gastos")desenharGastos()};
+const aba=n=>{for(const [k,v] of [["lista","Lista"],["casa","Casa"],["gastos","Gastos"],["amigos","Amigos"]]){$("v"+v).hidden=n!==k;$("tab"+v).classList.toggle("on",n===k)}if(n==="gastos")desenharGastos();if(n==="amigos")desenharAmigos()};
 $("tabLista").addEventListener("click",()=>aba("lista"));
 $("tabCasa").addEventListener("click",()=>aba("casa"));
 $("tabGastos").addEventListener("click",()=>aba("gastos"));
+$("tabAmigos").addEventListener("click",()=>aba("amigos"));
 
 // ================== Edição ==================
 let editando=null;
